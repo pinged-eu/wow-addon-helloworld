@@ -1,4 +1,4 @@
-## Interface: 120100, 120105, 16001
+## Interface: 120105, 120107, 16001
 ## Title: Hello World |cff40e0d0(Mainline)|r
 ## Title-deDE: Hallo Welt |cff40e0d0(Mainline)|r
 ## Notes: A dummy HelloWorld addon to test Github with WoWUp
