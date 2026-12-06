@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+== [Unreleased]
+
+=== Changed
+
+- Update TOC for patch v12.1.7 (#48)
+- Merge branch 'midnight' into develop
+- 🔨 prepare next release
+
+=== Fixed
+
+- Set negative values to 0 (#47)
+
 == [12.3.0] - 2026-10-17
 
 === Added
@@ -312,6 +324,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 🎉 initial helloworld idea
 - Initial commit
 
+[unreleased]: https://github.com///compare/v12.3.0..HEAD
 [12.3.0]: https://github.com///compare/v12.2.0..v12.3.0
 [12.2.0]: https://github.com///compare/v12.1.0..v12.2.0
 [12.1.0]: https://github.com///compare/v12.0.5..v12.1.0
