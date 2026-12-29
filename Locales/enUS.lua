@@ -22,6 +22,7 @@ if L then
     L["noCharacters"] = "No characters found."
     L["noGuild"] = "No guild"
     L["neutral"] = "Neutral"
+    L["unknownRealm"] = "Unknown realm"
     L["name"] = "Name"
     L["class"] = "Class"
     L["classFilter"] = "Classes shown"

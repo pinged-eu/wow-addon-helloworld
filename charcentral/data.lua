@@ -5,6 +5,7 @@
 -------------------------------------------------------------------------------]]
 
 local CC = HelloWorld:NewModule("CharacterCentral", "AceEvent-3.0")
+local L = LibStub("AceLocale-3.0"):GetLocale("HelloWorld")
 
 -- Slots counted for the gear score (shirt and tabard are excluded).
 local GEAR_SLOTS = { 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17 }
@@ -81,8 +82,21 @@ function CC:GetGearScore()
   return total / #GEAR_SLOTS
 end
 
+-- Some clients (e.g. WoW Forever) return an empty realm name, so fall back
+-- to other sources and finally to a fixed label.
+function CC:GetRealm()
+  local realm = GetRealmName()
+  if (not realm or realm == "") and GetNormalizedRealmName then
+    realm = GetNormalizedRealmName()
+  end
+  if not realm or realm == "" then
+    realm = L["unknownRealm"]
+  end
+  return realm
+end
+
 function CC:GetCurrentKey()
-  return UnitName("player") .. "-" .. GetRealmName()
+  return UnitName("player") .. "-" .. self:GetRealm()
 end
 
 -- Characters that can be removed in the options: all except the one currently
@@ -111,8 +125,8 @@ function CC:DeleteCharacter(key)
 end
 
 function CC:UpdateCurrentCharacter()
-  local name, realm = UnitName("player"), GetRealmName()
-  if not name or not realm or realm == "" then
+  local name, realm = UnitName("player"), self:GetRealm()
+  if not name then
     return
   end
 
