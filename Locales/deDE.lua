@@ -25,6 +25,8 @@ if L then
     L["noGuild"] = "Keine Gilde"
     L["neutral"] = "Neutral"
     L["name"] = "Name"
+    L["class"] = "Klasse"
+    L["classFilter"] = "Angezeigte Klassen"
     L["faction"] = "Fraktion"
     L["realm"] = "Server"
     L["guild"] = "Gilde"

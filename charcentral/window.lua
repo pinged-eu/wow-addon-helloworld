@@ -12,15 +12,45 @@ local SEP = "\001" -- path separator used by AceGUI TreeGroup
 
 -- Table columns; widths are relative and add up to just below 1.
 local COLUMNS = {
-  { key = "name", label = "name", width = 0.17 },
-  { key = "faction", label = "faction", width = 0.11 },
-  { key = "realm", label = "realm", width = 0.19 },
-  { key = "guild", label = "guild", width = 0.19 },
-  { key = "gearScore", label = "gearScore", width = 0.12 },
-  { key = "lastPlayed", label = "lastPlayed", width = 0.20 },
+  { key = "name", label = "name", width = 0.16 },
+  { key = "class", label = "class", width = 0.11 },
+  { key = "faction", label = "faction", width = 0.10 },
+  { key = "realm", label = "realm", width = 0.17 },
+  { key = "guild", label = "guild", width = 0.17 },
+  { key = "gearScore", label = "gearScore", width = 0.11 },
+  { key = "lastPlayed", label = "lastPlayed", width = 0.16 },
 }
 
 local sortKey, sortAscending = "name", true
+-- Classes the user switched off in the dropdown; empty = all classes shown.
+local hiddenClasses = {}
+
+local ICON_SHEET = "Interface\\GLUES\\CHARACTERCREATE\\UI-CHARACTERCREATE-CLASSES"
+
+local function ClassIcon(classFile, size)
+  local coords = classFile and CLASS_ICON_TCOORDS and CLASS_ICON_TCOORDS[classFile]
+  if not coords then
+    return ""
+  end
+  return string.format(
+    "|T%s:%d:%d:0:0:256:256:%d:%d:%d:%d|t ",
+    ICON_SHEET, size, size,
+    coords[1] * 256, coords[2] * 256, coords[3] * 256, coords[4] * 256
+  )
+end
+
+local function ClassName(classFile)
+  local name = classFile and LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[classFile]
+  return name or classFile or "-"
+end
+
+local function ColorizeClass(text, classFile)
+  local color = classFile and RAID_CLASS_COLORS and RAID_CLASS_COLORS[classFile]
+  if color then
+    return color:WrapTextInColorCode(text)
+  end
+  return text
+end
 
 local function FactionText(faction)
   if faction == "Alliance" then
@@ -32,7 +62,11 @@ local function FactionText(faction)
 end
 
 local function CellText(rec, key)
-  if key == "faction" then
+  if key == "name" then
+    return ClassIcon(rec.class, 16) .. rec.name
+  elseif key == "class" then
+    return ColorizeClass(ClassName(rec.class), rec.class)
+  elseif key == "faction" then
     return FactionText(rec.faction)
   elseif key == "guild" then
     return rec.guild or "-"
@@ -45,6 +79,9 @@ local function CellText(rec, key)
 end
 
 local function SortValue(rec, key)
+  if key == "class" then
+    return ClassName(rec.class):lower()
+  end
   local value = rec[key]
   if type(value) == "string" then
     return value:lower()
@@ -93,14 +130,11 @@ function CC:OpenDetail(rec)
     self.detailFrame = nil
   end)
 
-  local name = rec.name
-  local color = rec.class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[rec.class]
-  if color then
-    name = color:WrapTextInColorCode(name)
-  end
+  local name = ClassIcon(rec.class, 18) .. ColorizeClass(rec.name, rec.class)
 
   local lines = {
     { L["name"], name },
+    { L["class"], CellText(rec, "class") },
     { L["guild"], rec.guild or L["noGuild"] },
     { L["gearScore"], CellText(rec, "gearScore") },
   }
@@ -117,10 +151,46 @@ end
 
 function CC:ShowCharacterTable(container, faction, realm)
   container:ReleaseChildren()
+  container:SetLayout("Flow")
+
+  -- Class filter; only the table below is rebuilt so the dropdown stays open.
+  local tableGroup = AceGUI:Create("SimpleGroup")
+  tableGroup:SetFullWidth(true)
+  tableGroup:SetFullHeight(true)
+  tableGroup:SetLayout("Fill")
+
+  local classList, order = {}, {}
+  for classFile in pairs(LOCALIZED_CLASS_NAMES_MALE) do
+    classList[classFile] = ClassIcon(classFile, 14) .. ClassName(classFile)
+    order[#order + 1] = classFile
+  end
+  table.sort(order, function(a, b)
+    return ClassName(a) < ClassName(b)
+  end)
+
+  local dropdown = AceGUI:Create("Dropdown")
+  dropdown:SetLabel(L["classFilter"])
+  dropdown:SetMultiselect(true)
+  dropdown:SetList(classList, order)
+  for _, classFile in ipairs(order) do
+    dropdown:SetItemValue(classFile, not hiddenClasses[classFile])
+  end
+  dropdown:SetCallback("OnValueChanged", function(_, _, classFile, checked)
+    hiddenClasses[classFile] = not checked or nil
+    self:FillCharacterTable(tableGroup, faction, realm)
+  end)
+  container:AddChild(dropdown)
+  container:AddChild(tableGroup)
+
+  self:FillCharacterTable(tableGroup, faction, realm)
+end
+
+function CC:FillCharacterTable(tableGroup, faction, realm)
+  tableGroup:ReleaseChildren()
 
   local scroll = AceGUI:Create("ScrollFrame")
   scroll:SetLayout("List")
-  container:AddChild(scroll)
+  tableGroup:AddChild(scroll)
 
   local header = AceGUI:Create("SimpleGroup")
   header:SetFullWidth(true)
@@ -140,12 +210,17 @@ function CC:ShowCharacterTable(container, faction, realm)
       else
         sortKey, sortAscending = column.key, true
       end
-      self:ShowCharacterTable(container, faction, realm)
+      self:FillCharacterTable(tableGroup, faction, realm)
     end)
     header:AddChild(cell)
   end
 
-  local list = self:GetCharacters(faction, realm)
+  local list = {}
+  for _, rec in ipairs(self:GetCharacters(faction, realm)) do
+    if not hiddenClasses[rec.class] then
+      list[#list + 1] = rec
+    end
+  end
   SortCharacters(list)
 
   if #list == 0 then
