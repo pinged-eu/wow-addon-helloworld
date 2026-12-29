@@ -25,6 +25,8 @@ if L then
     L["noGuild"] = "Keine Gilde"
     L["neutral"] = "Neutral"
     L["unknownRealm"] = "Unbekannter Server"
+    L["ruleset"] = "Regelwerk"
+    L["rulesetRoleplay"] = "Rollenspiel"
     L["name"] = "Name"
     L["class"] = "Klasse"
     L["classFilter"] = "Angezeigte Klassen"

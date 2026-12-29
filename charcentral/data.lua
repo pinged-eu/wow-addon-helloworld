@@ -82,12 +82,30 @@ function CC:GetGearScore()
   return total / #GEAR_SLOTS
 end
 
+-- Game rule record IDs reported by WoW Forever (verified in-game: 16 = Roleplay).
+local rulesetNames = {
+  [16] = "rulesetRoleplay",
+}
+
+-- WoW Forever has no realms, only rulesets.
+function CC:GetRuleset()
+  if not (C_GameRules and C_GameRules.GetCurrentGameModeRecordID) then
+    return nil
+  end
+  local ok, id = pcall(C_GameRules.GetCurrentGameModeRecordID)
+  if not ok or not id then
+    return nil
+  end
+  local key = rulesetNames[id]
+  return key and L[key] or (L["ruleset"] .. " " .. id)
+end
+
 -- Some clients (e.g. WoW Forever) return an empty realm name, so fall back
--- to other sources and finally to a fixed label.
+-- to the ruleset and finally to a fixed label.
 function CC:GetRealm()
   local realm = GetRealmName()
-  if (not realm or realm == "") and GetNormalizedRealmName then
-    realm = GetNormalizedRealmName()
+  if not realm or realm == "" then
+    realm = self:GetRuleset()
   end
   if not realm or realm == "" then
     realm = L["unknownRealm"]
