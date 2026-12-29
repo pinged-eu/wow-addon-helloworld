@@ -1,4 +1,4 @@
-## Interface: 50500
+## Interface: 50500, 50504
 ## Title: Hello World Addon |cfd9b9b9b(Mists of Pandaria)|r
 ## Title-deDE: Hallo Welt |cfd9b9b9b(Mists of Pandaria)|r
 ## Notes: A dummy HelloWorld addon to test Github with WoWUp
