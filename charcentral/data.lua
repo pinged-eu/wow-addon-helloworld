@@ -79,6 +79,35 @@ function CC:GetGearScore()
   return total / #GEAR_SLOTS
 end
 
+function CC:GetCurrentKey()
+  return UnitName("player") .. "-" .. GetRealmName()
+end
+
+-- Characters that can be removed in the options: all except the one currently
+-- played, since it would be recorded again immediately. Returns { [key] = label }.
+function CC:GetDeletableCharacters()
+  local values, current = {}, self:GetCurrentKey()
+  for key, rec in pairs(HelloWorld.db.global.characters) do
+    if key ~= current then
+      values[key] = rec.name .. " - " .. rec.realm
+    end
+  end
+  return values
+end
+
+function CC:DeleteCharacter(key)
+  if not key or key == self:GetCurrentKey() then
+    return
+  end
+  HelloWorld.db.global.characters[key] = nil
+
+  -- Rebuild an open window so tree and table do not show the removed character.
+  if self.frame then
+    self:CloseWindows()
+    self:OpenWindow()
+  end
+end
+
 function CC:UpdateCurrentCharacter()
   local name, realm = UnitName("player"), GetRealmName()
   if not name or not realm or realm == "" then
@@ -86,7 +115,7 @@ function CC:UpdateCurrentCharacter()
   end
 
   local characters = HelloWorld.db.global.characters
-  local key = name .. "-" .. realm
+  local key = self:GetCurrentKey()
   local rec = characters[key] or {}
   characters[key] = rec
 

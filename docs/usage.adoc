@@ -22,3 +22,5 @@ Clicking a realm filters the table, the class dropdown selects which classes are
 Characters are recorded when they log in with the addon active, so each character must be played once.
 
 The feature can be switched on or off in the addon options (`Enable Character Central`, default: on).
+
+Characters that were deleted in WoW can be removed from the list in the addon options (group Character Central, Delete character). The currently played character cannot be removed.
