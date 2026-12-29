@@ -113,8 +113,17 @@ function CC:GetRealm()
   return realm
 end
 
+-- WoW Forever returns the surname as second value of UnitName.
+function CC:GetCharacterName()
+  local name, surname = UnitName("player")
+  if name and surname and surname ~= "" and (GetRealmName() or "") == "" then
+    return name .. " " .. surname
+  end
+  return name
+end
+
 function CC:GetCurrentKey()
-  return UnitName("player") .. "-" .. self:GetRealm()
+  return self:GetCharacterName() .. "-" .. self:GetRealm()
 end
 
 -- Characters that can be removed in the options: all except the one currently
@@ -143,7 +152,7 @@ function CC:DeleteCharacter(key)
 end
 
 function CC:UpdateCurrentCharacter()
-  local name, realm = UnitName("player"), self:GetRealm()
+  local name, realm = self:GetCharacterName(), self:GetRealm()
   if not name then
     return
   end
