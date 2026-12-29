@@ -109,6 +109,22 @@ local function SortCharacters(list)
   end)
 end
 
+-- Keeps a window inside the screen: it cannot be dragged over the edge and
+-- cannot be resized larger than the screen.
+local function KeepOnScreen(widget, minWidth, minHeight)
+  local frame = widget.frame
+  local maxWidth, maxHeight = UIParent:GetSize()
+  frame:SetClampedToScreen(true)
+  if frame.SetResizeBounds then
+    frame:SetResizeBounds(minWidth, minHeight, maxWidth, maxHeight)
+  else
+    frame:SetMinResize(minWidth, minHeight)
+    frame:SetMaxResize(maxWidth, maxHeight)
+  end
+  widget:SetWidth(math.min(widget.frame:GetWidth(), maxWidth))
+  widget:SetHeight(math.min(widget.frame:GetHeight(), maxHeight))
+end
+
 function CC:CloseWindows()
   if self.detailFrame then
     AceGUI:Release(self.detailFrame)
@@ -131,6 +147,7 @@ function CC:OpenDetail(rec)
   frame:SetStatusText("")
   frame:SetWidth(320)
   frame:SetHeight(220)
+  KeepOnScreen(frame, 320, 200)
   frame:SetLayout("List")
   frame:SetCallback("OnClose", function(widget)
     AceGUI:Release(widget)
@@ -293,6 +310,7 @@ function CC:OpenWindow()
   frame:SetStatusText(L["statusNote"])
   frame:SetWidth(820)
   frame:SetHeight(500)
+  KeepOnScreen(frame, 600, 300)
   frame:SetLayout("Fill")
   frame:SetCallback("OnClose", function()
     self:CloseWindows()
