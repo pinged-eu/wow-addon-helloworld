@@ -17,7 +17,7 @@ https://github.com/pinged-eu/wow-addon-helloworld/releases/download/vX.Y.Z/Hello
 
 = Character Central
 
-A minimap button opens a menu with the entry `Character Central`. The window shows a tree (faction, realm) and a table of all characters of the account with class (including class icon), faction, realm, guild, gear score (average equipped item level) and last played.
+A minimap button opens a menu with the entry `Character Central`. The window shows a tree (faction, realm) and a table of all characters of the account with class (including class icon), faction, realm, guild, gear score (average equipped item level, followed by the overall item level in parentheses) and last played.
 Clicking a realm filters the table, the class dropdown selects which classes are shown (default: all), clicking a character opens its details.
 Characters are recorded when they log in with the addon active, so each character must be played once.
 

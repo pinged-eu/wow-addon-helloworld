@@ -47,12 +47,13 @@ function CC:RequestUpdate()
   end)
 end
 
--- Gear score = average item level of the equipped gear.
+-- Gear score = average item level of the equipped gear. The second return
+-- value is the overall item level (best owned item per slot), if available.
 function CC:GetGearScore()
   if GetAverageItemLevel then
-    local _, equipped = GetAverageItemLevel()
+    local overall, equipped = GetAverageItemLevel()
     if equipped and equipped > 0 then
-      return equipped
+      return equipped, overall
     end
   end
 
@@ -124,7 +125,10 @@ function CC:UpdateCurrentCharacter()
   rec.faction = UnitFactionGroup("player") or rec.faction or "Neutral"
   rec.class = select(2, UnitClass("player"))
   rec.level = UnitLevel("player")
-  rec.gearScore = self:GetGearScore() or rec.gearScore
+  local equipped, overall = self:GetGearScore()
+  if equipped then
+    rec.gearScore, rec.gearScoreOverall = equipped, overall
+  end
   rec.lastPlayed = time()
 
   -- Guild data is not available right after login, keep the old value then.

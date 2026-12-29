@@ -16,8 +16,8 @@ local COLUMNS = {
   { key = "class", label = "class", width = 0.11 },
   { key = "faction", label = "faction", width = 0.10 },
   { key = "realm", label = "realm", width = 0.17 },
-  { key = "guild", label = "guild", width = 0.17 },
-  { key = "gearScore", label = "gearScore", width = 0.11 },
+  { key = "guild", label = "guild", width = 0.15 },
+  { key = "gearScore", label = "gearScore", width = 0.13 },
   { key = "lastPlayed", label = "lastPlayed", width = 0.16 },
 }
 
@@ -71,7 +71,14 @@ local function CellText(rec, key)
   elseif key == "guild" then
     return rec.guild or "-"
   elseif key == "gearScore" then
-    return rec.gearScore and string.format("%.1f", rec.gearScore) or "-"
+    if not rec.gearScore then
+      return "-"
+    end
+    local text = string.format("%.1f", rec.gearScore)
+    if rec.gearScoreOverall then
+      text = text .. string.format(" (%.1f)", rec.gearScoreOverall)
+    end
+    return text
   elseif key == "lastPlayed" then
     return rec.lastPlayed and date("%Y-%m-%d %H:%M", rec.lastPlayed) or "-"
   end
