@@ -19,7 +19,8 @@ end
 function CC:OnEnable()
   self:RegisterEvent("PLAYER_ENTERING_WORLD", "RequestUpdate")
   self:RegisterEvent("PLAYER_LOGOUT", "UpdateCurrentCharacter")
-  self:RegisterEvent("PLAYER_GUILD_UPDATE", "RequestUpdate")
+  self:RegisterEvent("PLAYER_GUILD_UPDATE", "OnGuildUpdate")
+  self:RegisterEvent("GUILD_ROSTER_UPDATE", "RequestUpdate")
   self:RegisterEvent("PLAYER_EQUIPMENT_CHANGED", "RequestUpdate")
   -- Only exists on newer clients, an unknown event raises an error elsewhere.
   pcall(self.RegisterEvent, self, "PLAYER_AVG_ITEM_LEVEL_UPDATE", "RequestUpdate")
@@ -131,12 +132,54 @@ function CC:UpdateCurrentCharacter()
   end
   rec.lastPlayed = time()
 
-  -- Guild data is not available right after login, keep the old value then.
+  -- Guild data is not available right after login (and IsInGuild/GetGuildInfo
+  -- can still be empty then), so a missing guild never clears the stored one
+  -- here. Leaving a guild is handled in OnGuildUpdate.
   if IsInGuild() then
-    rec.guild = GetGuildInfo("player") or rec.guild
-  else
-    rec.guild = nil
+    local guild = self:GetGuildName()
+    if guild then
+      rec.guild = guild
+      self.guildRetries = 0
+    else
+      self:RetryGuildLookup()
+    end
   end
+end
+
+function CC:GetGuildName()
+  local guild = GetGuildInfo("player")
+  if guild then
+    return guild
+  end
+  -- Retail: the guild is also a club that is available a bit earlier.
+  if C_Club and C_Club.GetGuildClubId then
+    local clubId = C_Club.GetGuildClubId()
+    local info = clubId and C_Club.GetClubInfo(clubId)
+    return info and info.name
+  end
+end
+
+-- The guild name can show up several seconds after login, so try again a few times.
+function CC:RetryGuildLookup()
+  self.guildRetries = (self.guildRetries or 0) + 1
+  if self.guildRetries > 5 then
+    return
+  end
+  C_Timer.After(5, function()
+    if self:IsEnabled() then
+      self:UpdateCurrentCharacter()
+    end
+  end)
+end
+
+function CC:OnGuildUpdate()
+  if not IsInGuild() then
+    local rec = HelloWorld.db.global.characters[self:GetCurrentKey()]
+    if rec then
+      rec.guild = nil
+    end
+  end
+  self:RequestUpdate()
 end
 
 -- Returns a sorted list of all character records, optionally filtered by
