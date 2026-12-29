@@ -1,0 +1,132 @@
+--[[-----------------------------------------------------------------------------
+    CharacterCentral: character data
+    Records the current character into the account-wide database
+    (HelloWorld.db.global.characters) and provides it to the UI.
+-------------------------------------------------------------------------------]]
+
+local CC = HelloWorld:NewModule("CharacterCentral", "AceEvent-3.0")
+
+-- Slots counted for the gear score (shirt and tabard are excluded).
+local GEAR_SLOTS = { 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17 }
+
+local GetItemInfoCompat = (C_Item and C_Item.GetItemInfo) or GetItemInfo
+
+function CC:OnInitialize()
+  -- The module is only enabled with the addon when the setting is on.
+  self:SetEnabledState(HelloWorld.db.profile.enableCharCentral ~= false)
+end
+
+function CC:OnEnable()
+  self:RegisterEvent("PLAYER_ENTERING_WORLD", "RequestUpdate")
+  self:RegisterEvent("PLAYER_LOGOUT", "UpdateCurrentCharacter")
+  self:RegisterEvent("PLAYER_GUILD_UPDATE", "RequestUpdate")
+  self:RegisterEvent("PLAYER_EQUIPMENT_CHANGED", "RequestUpdate")
+  -- Only exists on newer clients, an unknown event raises an error elsewhere.
+  pcall(self.RegisterEvent, self, "PLAYER_AVG_ITEM_LEVEL_UPDATE", "RequestUpdate")
+
+  self:UpdateCurrentCharacter()
+  self:ShowMinimapButton()
+end
+
+function CC:OnDisable()
+  self:HideMinimapButton()
+  self:CloseWindows()
+end
+
+-- Equipment events arrive in bursts, so the update is debounced.
+function CC:RequestUpdate()
+  if self.updatePending then
+    return
+  end
+  self.updatePending = true
+  C_Timer.After(1, function()
+    self.updatePending = false
+    if self:IsEnabled() then
+      self:UpdateCurrentCharacter()
+    end
+  end)
+end
+
+-- Gear score = average item level of the equipped gear.
+function CC:GetGearScore()
+  if GetAverageItemLevel then
+    local _, equipped = GetAverageItemLevel()
+    if equipped and equipped > 0 then
+      return equipped
+    end
+  end
+
+  -- Fallback for clients without GetAverageItemLevel.
+  local total, count = 0, 0
+  for _, slot in ipairs(GEAR_SLOTS) do
+    local link = GetInventoryItemLink("player", slot)
+    if link then
+      local _, _, _, itemLevel, _, _, _, _, equipLoc = GetItemInfoCompat(link)
+      if itemLevel then
+        total = total + itemLevel
+        count = count + 1
+        -- A two-handed weapon counts for both weapon slots.
+        if slot == 16 and equipLoc == "INVTYPE_2HWEAPON" then
+          total = total + itemLevel
+          count = count + 1
+        end
+      end
+    end
+  end
+  if count == 0 then
+    return nil
+  end
+  return total / #GEAR_SLOTS
+end
+
+function CC:UpdateCurrentCharacter()
+  local name, realm = UnitName("player"), GetRealmName()
+  if not name or not realm or realm == "" then
+    return
+  end
+
+  local characters = HelloWorld.db.global.characters
+  local key = name .. "-" .. realm
+  local rec = characters[key] or {}
+  characters[key] = rec
+
+  rec.name = name
+  rec.realm = realm
+  rec.faction = UnitFactionGroup("player") or rec.faction or "Neutral"
+  rec.class = select(2, UnitClass("player"))
+  rec.level = UnitLevel("player")
+  rec.gearScore = self:GetGearScore() or rec.gearScore
+  rec.lastPlayed = time()
+
+  -- Guild data is not available right after login, keep the old value then.
+  if IsInGuild() then
+    rec.guild = GetGuildInfo("player") or rec.guild
+  else
+    rec.guild = nil
+  end
+end
+
+-- Returns a sorted list of all character records, optionally filtered by
+-- faction and/or realm (nil = no filter).
+function CC:GetCharacters(faction, realm)
+  local list = {}
+  for _, rec in pairs(HelloWorld.db.global.characters) do
+    if (not faction or rec.faction == faction) and (not realm or rec.realm == realm) then
+      list[#list + 1] = rec
+    end
+  end
+  table.sort(list, function(a, b)
+    return a.name < b.name
+  end)
+  return list
+end
+
+-- Returns { [faction] = { [realm] = characterCount } } for the tree view.
+function CC:GetTreeData()
+  local tree = {}
+  for _, rec in pairs(HelloWorld.db.global.characters) do
+    tree[rec.faction] = tree[rec.faction] or {}
+    tree[rec.faction][rec.realm] = (tree[rec.faction][rec.realm] or 0) + 1
+  end
+  return tree
+end

@@ -28,6 +28,23 @@ local options = {
         return HelloWorld.db.profile.showGP
       end
     },
+    enableCharCentral = {
+      name = "Enable Character Central",
+      desc = "Enables / disables the Character Central feature (minimap button and character overview)",
+      type = "toggle",
+      set = function(info, val)
+        HelloWorld.db.profile.enableCharCentral = val
+        local module = HelloWorld:GetModule("CharacterCentral")
+        if val then
+          module:Enable()
+        else
+          module:Disable()
+        end
+      end,
+      get = function(info)
+        return HelloWorld.db.profile.enableCharCentral
+      end
+    },
   }
 }
 

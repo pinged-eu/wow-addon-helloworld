@@ -13,4 +13,19 @@ if L then
     L["welcomeHome"] = function(name)
         return "Welcome home, " .. name .. "!";
     end
+
+    -- Character Central
+    L["characterCentral"] = "Character Central"
+    L["minimapTooltip"] = "Click to open the menu, drag to move"
+    L["statusNote"] = "Characters appear here after they have logged in once with this addon"
+    L["allCharacters"] = "All characters"
+    L["noCharacters"] = "No characters found."
+    L["noGuild"] = "No guild"
+    L["neutral"] = "Neutral"
+    L["name"] = "Name"
+    L["faction"] = "Faction"
+    L["realm"] = "Realm"
+    L["guild"] = "Guild"
+    L["gearScore"] = "Gear Score"
+    L["lastPlayed"] = "Last played"
 end
