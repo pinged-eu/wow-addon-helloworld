@@ -28,6 +28,7 @@ if L then
     L["ruleset"] = "Regelwerk"
     L["rulesetRoleplay"] = "Rollenspiel"
     L["name"] = "Name"
+    L["level"] = "Stufe"
     L["class"] = "Klasse"
     L["classFilter"] = "Angezeigte Klassen"
     L["race"] = "Rasse"

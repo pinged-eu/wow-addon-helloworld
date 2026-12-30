@@ -12,15 +12,16 @@ local SEP = "\001" -- path separator used by AceGUI TreeGroup
 
 -- Table columns; widths are relative and add up to just below 1.
 local COLUMNS = {
-  { key = "name", label = "name", width = 0.13 },
+  { key = "name", label = "name", width = 0.12 },
+  { key = "level", label = "level", width = 0.06 },
   { key = "class", label = "class", width = 0.09 },
   { key = "race", label = "race", width = 0.09 },
   { key = "faction", label = "faction", width = 0.08 },
-  { key = "realm", label = "realm", width = 0.13 },
-  { key = "guild", label = "guild", width = 0.12 },
+  { key = "realm", label = "realm", width = 0.12 },
+  { key = "guild", label = "guild", width = 0.11 },
   { key = "xp", label = "xp", width = 0.08 },
-  { key = "gearScore", label = "gearScore", width = 0.12 },
-  { key = "lastPlayed", label = "lastPlayed", width = 0.14 },
+  { key = "gearScore", label = "gearScore", width = 0.11 },
+  { key = "lastPlayed", label = "lastPlayed", width = 0.12 },
 }
 
 local sortKey, sortAscending = "name", true
