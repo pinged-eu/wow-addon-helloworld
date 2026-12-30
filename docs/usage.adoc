@@ -24,3 +24,5 @@ Characters are recorded when they log in with the addon active, so each characte
 The feature can be switched on or off in the addon options (`Enable Character Central`, default: on).
 
 Characters that were deleted in WoW can be removed from the list in the addon options (group Character Central, Delete character). The currently played character cannot be removed.
+
+The font and font size of the Character Central window can be changed in the same options group (`Font`, `Font size`). Besides the default, the WoW fonts and the bundled Fira Code (SIL OFL 1.1) are offered; fonts registered with LibSharedMedia are listed too.

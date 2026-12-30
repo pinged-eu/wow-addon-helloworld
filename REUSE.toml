@@ -20,6 +20,15 @@ precedence = "closest"
 SPDX-FileCopyrightText = "DS/2, Dirk Strauss"
 SPDX-License-Identifier = "GPL-3.0-or-later"
 
+# bundled font (later annotations take precedence over the assets/** one above)
+[[annotations]]
+path = [
+"assets/fonts/FiraCode-*.ttf",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "The Fira Code Project Authors (https://github.com/tonsky/FiraCode)"
+SPDX-License-Identifier = "OFL-1.1"
+
 # external ace3 lib
 [[annotations]]
 path = [
