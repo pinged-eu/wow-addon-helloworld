@@ -12,14 +12,15 @@ local SEP = "\001" -- path separator used by AceGUI TreeGroup
 
 -- Table columns; widths are relative and add up to just below 1.
 local COLUMNS = {
-  { key = "name", label = "name", width = 0.14 },
-  { key = "class", label = "class", width = 0.10 },
-  { key = "race", label = "race", width = 0.10 },
-  { key = "faction", label = "faction", width = 0.09 },
-  { key = "realm", label = "realm", width = 0.14 },
-  { key = "guild", label = "guild", width = 0.13 },
+  { key = "name", label = "name", width = 0.13 },
+  { key = "class", label = "class", width = 0.09 },
+  { key = "race", label = "race", width = 0.09 },
+  { key = "faction", label = "faction", width = 0.08 },
+  { key = "realm", label = "realm", width = 0.13 },
+  { key = "guild", label = "guild", width = 0.12 },
+  { key = "xp", label = "xp", width = 0.08 },
   { key = "gearScore", label = "gearScore", width = 0.12 },
-  { key = "lastPlayed", label = "lastPlayed", width = 0.16 },
+  { key = "lastPlayed", label = "lastPlayed", width = 0.14 },
 }
 
 local sortKey, sortAscending = "name", true
@@ -113,9 +114,18 @@ local function FactionText(faction)
   return L["neutral"]
 end
 
+local function XpPercent(rec)
+  if rec.xp and rec.xpMax and rec.xpMax > 0 then
+    return rec.xp / rec.xpMax * 100
+  end
+end
+
 local function CellText(rec, key)
   if key == "name" then
     return ClassIcon(rec.class, 16) .. rec.name
+  elseif key == "xp" then
+    local percent = XpPercent(rec)
+    return percent and string.format("%.1f%%", percent) or "-"
   elseif key == "class" then
     return ColorizeClass(ClassName(rec.class), rec.class)
   elseif key == "race" then
@@ -139,11 +149,21 @@ local function CellText(rec, key)
   return rec[key] or "-"
 end
 
+local function XpDetailText(rec)
+  local percent = XpPercent(rec)
+  if not percent then
+    return "-"
+  end
+  return string.format("%s / %s (%.1f%%)", BreakUpLargeNumbers(rec.xp), BreakUpLargeNumbers(rec.xpMax), percent)
+end
+
 local function SortValue(rec, key)
   if key == "class" then
     return ClassName(rec.class):lower()
   elseif key == "race" then
     return (rec.raceName or ""):lower()
+  elseif key == "xp" then
+    return XpPercent(rec) or -1
   end
   local value = rec[key]
   if type(value) == "string" then
@@ -218,6 +238,7 @@ function CC:OpenDetail(rec)
     { L["race"], CellText(rec, "race") },
     { L["guild"], rec.guild or L["noGuild"] },
     { L["gearScore"], CellText(rec, "gearScore") },
+    { L["xp"], XpDetailText(rec) },
   }
   for _, line in ipairs(lines) do
     local label = AceGUI:Create("Label")

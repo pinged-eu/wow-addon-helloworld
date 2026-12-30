@@ -34,6 +34,7 @@ if L then
     L["realm"] = "Realm"
     L["guild"] = "Guild"
     L["gearScore"] = "Gear Score"
+    L["xp"] = "XP"
     L["lastPlayed"] = "Last played"
     L["enableCharCentral"] = "Enable Character Central"
     L["enableCharCentralDesc"] = "Enables / disables the Character Central feature (minimap button and character overview)"

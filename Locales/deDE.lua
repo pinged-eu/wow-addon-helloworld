@@ -36,6 +36,7 @@ if L then
     L["realm"] = "Server"
     L["guild"] = "Gilde"
     L["gearScore"] = "Gearscore"
+    L["xp"] = "Erfahrung"
     L["lastPlayed"] = "Zuletzt gespielt"
     L["enableCharCentral"] = "Charakterzentrale aktivieren"
     L["enableCharCentralDesc"] = "Aktiviert / deaktiviert die Charakterzentrale (Minimap-Button und Charakterübersicht)"
