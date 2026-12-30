@@ -94,7 +94,8 @@ function CC:GetGearScore()
     end
   end
   if count == 0 then
-    return 0
+    -- Equipment is not loaded yet (login/logout); 0 would overwrite a good value.
+    return nil
   end
   return total / #GEAR_SLOTS
 end
@@ -259,10 +260,10 @@ end
 -- Item data of equipped items can still be missing right after login.
 function CC:RetryGearScore()
   self.gearRetries = (self.gearRetries or 0) + 1
-  if self.gearRetries > 5 then
+  if self.gearRetries > 15 then
     return
   end
-  C_Timer.After(2, function()
+  C_Timer.After(3, function()
     if self:IsEnabled() then
       self:UpdateCurrentCharacter()
     end

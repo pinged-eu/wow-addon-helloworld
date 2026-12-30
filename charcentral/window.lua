@@ -136,7 +136,7 @@ local function CellText(rec, key)
   elseif key == "guild" then
     return rec.guild or "-"
   elseif key == "gearScore" then
-    if not rec.gearScore then
+    if not rec.gearScore or rec.gearScore <= 0 then
       return "-"
     end
     local text = string.format("%.1f", rec.gearScore)
