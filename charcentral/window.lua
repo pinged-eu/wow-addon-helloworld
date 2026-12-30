@@ -223,8 +223,8 @@ function CC:OpenDetail(rec)
   frame:SetTitle(rec.name)
   frame:SetStatusText("")
   frame:SetWidth(320)
-  frame:SetHeight(220)
-  KeepOnScreen(frame, 320, 200)
+  frame:SetHeight(280)
+  KeepOnScreen(frame, 320, 260)
   frame:SetLayout("List")
   frame:SetCallback("OnClose", function(widget)
     AceGUI:Release(widget)
@@ -235,6 +235,7 @@ function CC:OpenDetail(rec)
 
   local lines = {
     { L["name"], name },
+    { L["level"], CellText(rec, "level") },
     { L["class"], CellText(rec, "class") },
     { L["race"], CellText(rec, "race") },
     { L["guild"], rec.guild or L["noGuild"] },
@@ -370,9 +371,12 @@ function CC:FillCharacterTable(tableGroup, faction, realm)
     for _, column in ipairs(COLUMNS) do
       local cell = AceGUI:Create("InteractiveLabel")
       cell:SetRelativeWidth(column.width)
-      local isCurrent = column.key == "name" and rec.name == currentName and rec.realm == currentRealm
-      ApplyFont(cell, 0, isCurrent and "THICKOUTLINE" or nil)
-      cell:SetText(CellText(rec, column.key))
+      ApplyFont(cell, 0)
+      local text = CellText(rec, column.key)
+      if column.key == "name" and rec.name == currentName and rec.realm == currentRealm then
+        text = "|cff33ff33" .. text .. "|r"
+      end
+      cell:SetText(text)
       cell:SetCallback("OnClick", function()
         self:OpenDetail(rec)
       end)
