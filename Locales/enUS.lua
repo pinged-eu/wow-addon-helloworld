@@ -28,6 +28,8 @@ if L then
     L["name"] = "Name"
     L["class"] = "Class"
     L["classFilter"] = "Classes shown"
+    L["race"] = "Race"
+    L["raceFilter"] = "Races shown"
     L["faction"] = "Faction"
     L["realm"] = "Realm"
     L["guild"] = "Guild"

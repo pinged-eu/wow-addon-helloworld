@@ -12,18 +12,21 @@ local SEP = "\001" -- path separator used by AceGUI TreeGroup
 
 -- Table columns; widths are relative and add up to just below 1.
 local COLUMNS = {
-  { key = "name", label = "name", width = 0.16 },
-  { key = "class", label = "class", width = 0.11 },
-  { key = "faction", label = "faction", width = 0.10 },
-  { key = "realm", label = "realm", width = 0.17 },
-  { key = "guild", label = "guild", width = 0.15 },
-  { key = "gearScore", label = "gearScore", width = 0.13 },
+  { key = "name", label = "name", width = 0.14 },
+  { key = "class", label = "class", width = 0.10 },
+  { key = "race", label = "race", width = 0.10 },
+  { key = "faction", label = "faction", width = 0.09 },
+  { key = "realm", label = "realm", width = 0.14 },
+  { key = "guild", label = "guild", width = 0.13 },
+  { key = "gearScore", label = "gearScore", width = 0.12 },
   { key = "lastPlayed", label = "lastPlayed", width = 0.16 },
 }
 
 local sortKey, sortAscending = "name", true
--- Classes the user switched off in the dropdown; empty = all classes shown.
+-- Classes and races the user switched off in the dropdowns; empty = all shown.
 local hiddenClasses = {}
+local hiddenRaces = {}
+local NO_RACE = "?" -- characters recorded before the race was stored
 
 local ICON_SHEET = "Interface\\GLUES\\CHARACTERCREATE\\UI-CHARACTERCREATE-CLASSES"
 
@@ -66,6 +69,8 @@ local function CellText(rec, key)
     return ClassIcon(rec.class, 16) .. rec.name
   elseif key == "class" then
     return ColorizeClass(ClassName(rec.class), rec.class)
+  elseif key == "race" then
+    return rec.raceName or "-"
   elseif key == "faction" then
     return FactionText(rec.faction)
   elseif key == "guild" then
@@ -88,6 +93,8 @@ end
 local function SortValue(rec, key)
   if key == "class" then
     return ClassName(rec.class):lower()
+  elseif key == "race" then
+    return (rec.raceName or ""):lower()
   end
   local value = rec[key]
   if type(value) == "string" then
@@ -159,6 +166,7 @@ function CC:OpenDetail(rec)
   local lines = {
     { L["name"], name },
     { L["class"], CellText(rec, "class") },
+    { L["race"], CellText(rec, "race") },
     { L["guild"], rec.guild or L["noGuild"] },
     { L["gearScore"], CellText(rec, "gearScore") },
   }
@@ -204,6 +212,32 @@ function CC:ShowCharacterTable(container, faction, realm)
     self:FillCharacterTable(tableGroup, faction, realm)
   end)
   container:AddChild(dropdown)
+
+  -- Only races of recorded characters are offered.
+  local raceList, raceOrder = {}, {}
+  for _, rec in ipairs(self:GetCharacters(faction, realm)) do
+    local key = rec.race or NO_RACE
+    if not raceList[key] then
+      raceList[key] = rec.raceName or "-"
+      raceOrder[#raceOrder + 1] = key
+    end
+  end
+  table.sort(raceOrder, function(a, b)
+    return raceList[a] < raceList[b]
+  end)
+
+  local raceDropdown = AceGUI:Create("Dropdown")
+  raceDropdown:SetLabel(L["raceFilter"])
+  raceDropdown:SetMultiselect(true)
+  raceDropdown:SetList(raceList, raceOrder)
+  for _, key in ipairs(raceOrder) do
+    raceDropdown:SetItemValue(key, not hiddenRaces[key])
+  end
+  raceDropdown:SetCallback("OnValueChanged", function(_, _, key, checked)
+    hiddenRaces[key] = not checked or nil
+    self:FillCharacterTable(tableGroup, faction, realm)
+  end)
+  container:AddChild(raceDropdown)
   container:AddChild(tableGroup)
 
   self:FillCharacterTable(tableGroup, faction, realm)
@@ -241,7 +275,7 @@ function CC:FillCharacterTable(tableGroup, faction, realm)
 
   local list = {}
   for _, rec in ipairs(self:GetCharacters(faction, realm)) do
-    if not hiddenClasses[rec.class] then
+    if not hiddenClasses[rec.class] and not hiddenRaces[rec.race or NO_RACE] then
       list[#list + 1] = rec
     end
   end

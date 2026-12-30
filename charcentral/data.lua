@@ -192,6 +192,7 @@ function CC:UpdateCurrentCharacter()
   rec.realm = realm
   rec.faction = UnitFactionGroup("player") or rec.faction or "Neutral"
   rec.class = select(2, UnitClass("player"))
+  rec.raceName, rec.race = UnitRace("player")
   rec.level = UnitLevel("player")
   local equipped, overall = self:GetGearScore()
   if equipped then

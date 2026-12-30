@@ -30,6 +30,8 @@ if L then
     L["name"] = "Name"
     L["class"] = "Klasse"
     L["classFilter"] = "Angezeigte Klassen"
+    L["race"] = "Rasse"
+    L["raceFilter"] = "Angezeigte Rassen"
     L["faction"] = "Fraktion"
     L["realm"] = "Server"
     L["guild"] = "Gilde"
