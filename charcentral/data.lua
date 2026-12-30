@@ -10,6 +10,11 @@ local L = LibStub("AceLocale-3.0"):GetLocale("HelloWorld")
 -- Slots counted for the gear score (shirt and tabard are excluded).
 local GEAR_SLOTS = { 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17 }
 
+-- Classic Era, TBC and Wrath still have the ranged/relic slot.
+if pcall(GetInventorySlotInfo, "RangedSlot") then
+  GEAR_SLOTS[#GEAR_SLOTS + 1] = 18
+end
+
 local GetItemInfoCompat = (C_Item and C_Item.GetItemInfo) or GetItemInfo
 
 function CC:OnInitialize()
@@ -28,6 +33,14 @@ function CC:OnEnable()
 
   self:UpdateCurrentCharacter()
   self:ShowMinimapButton()
+
+  -- Leaving a guild while the module was off raised no event, so check again
+  -- once the guild data is ready.
+  C_Timer.After(10, function()
+    if self:IsEnabled() then
+      self:OnGuildUpdate()
+    end
+  end)
 end
 
 function CC:OnDisable()
@@ -65,19 +78,21 @@ function CC:GetGearScore()
     local link = GetInventoryItemLink("player", slot)
     if link then
       local _, _, _, itemLevel, _, _, _, _, equipLoc = GetItemInfoCompat(link)
-      if itemLevel then
+      if not itemLevel then
+        -- Item data is not cached yet, a partial average would be wrong.
+        return nil
+      end
+      total = total + itemLevel
+      count = count + 1
+      -- A two-handed weapon counts for both weapon slots, unless an
+      -- off-hand is equipped (Titan's Grip).
+      if slot == 16 and equipLoc == "INVTYPE_2HWEAPON" and not GetInventoryItemLink("player", 17) then
         total = total + itemLevel
-        count = count + 1
-        -- A two-handed weapon counts for both weapon slots.
-        if slot == 16 and equipLoc == "INVTYPE_2HWEAPON" then
-          total = total + itemLevel
-          count = count + 1
-        end
       end
     end
   end
   if count == 0 then
-    return nil
+    return 0
   end
   return total / #GEAR_SLOTS
 end
@@ -88,12 +103,17 @@ local rulesetNames = {
 }
 
 -- WoW Forever has no realms, only rulesets.
-function CC:GetRuleset()
+function CC:GetRulesetID()
   if not (C_GameRules and C_GameRules.GetCurrentGameModeRecordID) then
     return nil
   end
   local ok, id = pcall(C_GameRules.GetCurrentGameModeRecordID)
-  if not ok or not id then
+  return ok and id or nil
+end
+
+function CC:GetRuleset()
+  local id = self:GetRulesetID()
+  if not id then
     return nil
   end
   local key = rulesetNames[id]
@@ -122,8 +142,14 @@ function CC:GetCharacterName()
   return name
 end
 
+-- The key is stored, so it must not contain translated text.
 function CC:GetCurrentKey()
-  return self:GetCharacterName() .. "-" .. self:GetRealm()
+  local realm = GetRealmName()
+  if not realm or realm == "" then
+    local id = self:GetRulesetID()
+    realm = id and ("ruleset" .. id) or "unknown"
+  end
+  return self:GetCharacterName() .. "-" .. realm
 end
 
 -- Characters that can be removed in the options: all except the one currently
@@ -170,6 +196,9 @@ function CC:UpdateCurrentCharacter()
   local equipped, overall = self:GetGearScore()
   if equipped then
     rec.gearScore, rec.gearScoreOverall = equipped, overall
+    self.gearRetries = 0
+  else
+    self:RetryGearScore()
   end
   rec.lastPlayed = time()
 
@@ -198,6 +227,19 @@ function CC:GetGuildName()
     local info = clubId and C_Club.GetClubInfo(clubId)
     return info and info.name
   end
+end
+
+-- Item data of equipped items can still be missing right after login.
+function CC:RetryGearScore()
+  self.gearRetries = (self.gearRetries or 0) + 1
+  if self.gearRetries > 5 then
+    return
+  end
+  C_Timer.After(2, function()
+    if self:IsEnabled() then
+      self:UpdateCurrentCharacter()
+    end
+  end)
 end
 
 -- The guild name can show up several seconds after login, so try again a few times.

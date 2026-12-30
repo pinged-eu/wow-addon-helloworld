@@ -33,4 +33,14 @@ if L then
     L["guild"] = "Guild"
     L["gearScore"] = "Gear Score"
     L["lastPlayed"] = "Last played"
+    L["enableCharCentral"] = "Enable Character Central"
+    L["enableCharCentralDesc"] = "Enables / disables the Character Central feature (minimap button and character overview)"
+    L["deleteDesc"] = "Remove characters that were deleted in WoW from the Character Central. The character you are currently playing cannot be removed."
+    L["character"] = "Character"
+    L["deleteCharacter"] = "Delete character"
+    L["deleteCharacterDesc"] = "Removes the selected character from the Character Central"
+    L["thisCharacter"] = "this character"
+    L["deleteConfirm"] = function(name)
+        return "Remove " .. name .. " from the Character Central?"
+    end
 end

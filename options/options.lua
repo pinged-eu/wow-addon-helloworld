@@ -1,5 +1,7 @@
 -- This file contains the options for the addon.
 
+local L = LibStub("AceLocale-3.0"):GetLocale("HelloWorld")
+
 -- Define the options table
 local selectedCharacter -- key of the character chosen for deletion
 local options = {
@@ -30,8 +32,8 @@ local options = {
       end
     },
     enableCharCentral = {
-      name = "Enable Character Central",
-      desc = "Enables / disables the Character Central feature (minimap button and character overview)",
+      name = L["enableCharCentral"],
+      desc = L["enableCharCentralDesc"],
       type = "toggle",
       set = function(info, val)
         HelloWorld.db.profile.enableCharCentral = val
@@ -47,7 +49,7 @@ local options = {
       end
     },
     charCentral = {
-      name = "Character Central",
+      name = L["characterCentral"],
       type = "group",
       inline = true,
       order = 100,
@@ -56,12 +58,12 @@ local options = {
       end,
       args = {
         deleteDesc = {
-          name = "Remove characters that were deleted in WoW from the Character Central. The character you are currently playing cannot be removed.",
+          name = L["deleteDesc"],
           type = "description",
           order = 1,
         },
         deleteSelect = {
-          name = "Character",
+          name = L["character"],
           type = "select",
           order = 2,
           values = function()
@@ -75,16 +77,16 @@ local options = {
           end,
         },
         deleteButton = {
-          name = "Delete character",
-          desc = "Removes the selected character from the Character Central",
+          name = L["deleteCharacter"],
+          desc = L["deleteCharacterDesc"],
           type = "execute",
           order = 3,
           disabled = function()
-            return selectedCharacter == nil
+            return selectedCharacter == nil or not HelloWorld.db.profile.enableCharCentral
           end,
           confirm = function()
             local rec = HelloWorld.db.global.characters[selectedCharacter]
-            return "Remove " .. (rec and (rec.name .. " - " .. rec.realm) or "this character") .. " from the Character Central?"
+            return L["deleteConfirm"](rec and (rec.name .. " - " .. rec.realm) or L["thisCharacter"])
           end,
           func = function()
             HelloWorld:GetModule("CharacterCentral"):DeleteCharacter(selectedCharacter)

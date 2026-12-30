@@ -35,4 +35,14 @@ if L then
     L["guild"] = "Gilde"
     L["gearScore"] = "Gearscore"
     L["lastPlayed"] = "Zuletzt gespielt"
+    L["enableCharCentral"] = "Charakterzentrale aktivieren"
+    L["enableCharCentralDesc"] = "Aktiviert / deaktiviert die Charakterzentrale (Minimap-Button und Charakterübersicht)"
+    L["deleteDesc"] = "Entfernt in WoW gelöschte Charaktere aus der Charakterzentrale. Der aktuell gespielte Charakter kann nicht entfernt werden."
+    L["character"] = "Charakter"
+    L["deleteCharacter"] = "Charakter löschen"
+    L["deleteCharacterDesc"] = "Entfernt den ausgewählten Charakter aus der Charakterzentrale"
+    L["thisCharacter"] = "diesen Charakter"
+    L["deleteConfirm"] = function(name)
+        return name .. " aus der Charakterzentrale entfernen?"
+    end
 end
