@@ -361,6 +361,7 @@ function CC:FillCharacterTable(tableGroup, faction, realm)
     return
   end
 
+  local currentName, currentRealm = self:GetCharacterName(), self:GetRealm()
   for _, rec in ipairs(list) do
     local row = AceGUI:Create("SimpleGroup")
     row:SetFullWidth(true)
@@ -369,7 +370,8 @@ function CC:FillCharacterTable(tableGroup, faction, realm)
     for _, column in ipairs(COLUMNS) do
       local cell = AceGUI:Create("InteractiveLabel")
       cell:SetRelativeWidth(column.width)
-      ApplyFont(cell, 0)
+      local isCurrent = column.key == "name" and rec.name == currentName and rec.realm == currentRealm
+      ApplyFont(cell, 0, isCurrent and "THICKOUTLINE" or nil)
       cell:SetText(CellText(rec, column.key))
       cell:SetCallback("OnClick", function()
         self:OpenDetail(rec)
