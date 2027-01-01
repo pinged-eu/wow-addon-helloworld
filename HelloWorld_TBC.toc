@@ -1,4 +1,4 @@
-## Interface: 20505
+## Interface: 20505, 20506
 ## Title: Hello World Addon |cfd9b9b9b(TBC)|r
 ## Title-deDE: Hallo Welt |cfd9b9b9b(TBC)|r
 ## Notes: A dummy HelloWorld addon to test GitHub with WoWUp
@@ -15,3 +15,4 @@ Locales\Locales.xml
 HelloWorld.lua
 options\options.lua
 epgp\epgp.xml
+charcentral\charcentral.xml

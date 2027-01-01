@@ -10,7 +10,14 @@ local defaults = {
       optionA = true,
       enableZoneMessage = true, -- Default to enabled
       showGP = true, -- Default to enabled
-    }
+      enableCharCentral = true, -- Default to enabled
+      charCentral = {
+        minimapAngle = 225, -- degrees around the minimap
+      },
+    },
+    global = {
+      characters = {}, -- all known characters of the account, see charcentral/data.lua
+    },
 }
 
 function HelloWorld:OnInitialize()

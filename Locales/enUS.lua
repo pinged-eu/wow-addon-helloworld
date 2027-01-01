@@ -13,4 +13,36 @@ if L then
     L["welcomeHome"] = function(name)
         return "Welcome home, " .. name .. "!";
     end
+
+    -- Character Central
+    L["characterCentral"] = "Character Central"
+    L["minimapTooltip"] = "Click to open the menu, drag to move"
+    L["statusNote"] = "Characters appear here after they have logged in once with this addon"
+    L["allCharacters"] = "All characters"
+    L["noCharacters"] = "No characters found."
+    L["noGuild"] = "No guild"
+    L["neutral"] = "Neutral"
+    L["unknownRealm"] = "Unknown realm"
+    L["ruleset"] = "Ruleset"
+    L["rulesetRoleplay"] = "Roleplay"
+    L["name"] = "Name"
+    L["class"] = "Class"
+    L["classFilter"] = "Classes shown"
+    L["race"] = "Race"
+    L["raceFilter"] = "Races shown"
+    L["faction"] = "Faction"
+    L["realm"] = "Realm"
+    L["guild"] = "Guild"
+    L["gearScore"] = "Gear Score"
+    L["lastPlayed"] = "Last played"
+    L["enableCharCentral"] = "Enable Character Central"
+    L["enableCharCentralDesc"] = "Enables / disables the Character Central feature (minimap button and character overview)"
+    L["deleteDesc"] = "Remove characters that were deleted in WoW from the Character Central. The character you are currently playing cannot be removed."
+    L["character"] = "Character"
+    L["deleteCharacter"] = "Delete character"
+    L["deleteCharacterDesc"] = "Removes the selected character from the Character Central"
+    L["thisCharacter"] = "this character"
+    L["deleteConfirm"] = function(name)
+        return "Remove " .. name .. " from the Character Central?"
+    end
 end

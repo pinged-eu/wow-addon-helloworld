@@ -14,3 +14,13 @@ https://github.com/pinged-eu/wow-addon-helloworld/releases/download/vX.Y.Z/Hello
 ** This downloads the ZIP file and shows the addon metadata
 * Click `Install`
 ** This installs the addon
+
+= Character Central
+
+A minimap button opens a menu with the entry `Character Central`. The window shows a tree (faction, realm) and a table of all characters of the account with class (including class icon), race, faction, realm, guild, gear score (average equipped item level, followed by the overall item level in parentheses) and last played.
+Clicking a realm filters the table, the class and race dropdowns select which classes and races are shown (default: all), clicking a character opens its details.
+Characters are recorded when they log in with the addon active, so each character must be played once.
+
+The feature can be switched on or off in the addon options (`Enable Character Central`, default: on).
+
+Characters that were deleted in WoW can be removed from the list in the addon options (group Character Central, Delete character). The currently played character cannot be removed.

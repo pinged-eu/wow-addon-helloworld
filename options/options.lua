@@ -1,6 +1,9 @@
 -- This file contains the options for the addon.
 
+local L = LibStub("AceLocale-3.0"):GetLocale("HelloWorld")
+
 -- Define the options table
+local selectedCharacter -- key of the character chosen for deletion
 local options = {
   type = "group",
   name = "Hello World Options",
@@ -27,6 +30,71 @@ local options = {
       get = function(info)
         return HelloWorld.db.profile.showGP
       end
+    },
+    enableCharCentral = {
+      name = L["enableCharCentral"],
+      desc = L["enableCharCentralDesc"],
+      type = "toggle",
+      set = function(info, val)
+        HelloWorld.db.profile.enableCharCentral = val
+        local module = HelloWorld:GetModule("CharacterCentral")
+        if val then
+          module:Enable()
+        else
+          module:Disable()
+        end
+      end,
+      get = function(info)
+        return HelloWorld.db.profile.enableCharCentral
+      end
+    },
+    charCentral = {
+      name = L["characterCentral"],
+      type = "group",
+      inline = true,
+      order = 100,
+      disabled = function()
+        return not HelloWorld.db.profile.enableCharCentral
+      end,
+      args = {
+        deleteDesc = {
+          name = L["deleteDesc"],
+          type = "description",
+          order = 1,
+        },
+        deleteSelect = {
+          name = L["character"],
+          type = "select",
+          order = 2,
+          values = function()
+            return HelloWorld:GetModule("CharacterCentral"):GetDeletableCharacters()
+          end,
+          set = function(info, val)
+            selectedCharacter = val
+          end,
+          get = function(info)
+            return selectedCharacter
+          end,
+        },
+        deleteButton = {
+          name = L["deleteCharacter"],
+          desc = L["deleteCharacterDesc"],
+          type = "execute",
+          order = 3,
+          disabled = function()
+            return selectedCharacter == nil or not HelloWorld.db.profile.enableCharCentral
+          end,
+          confirm = function()
+            local rec = HelloWorld.db.global.characters[selectedCharacter]
+            return L["deleteConfirm"](rec and (rec.name .. " - " .. rec.realm) or L["thisCharacter"])
+          end,
+          func = function()
+            HelloWorld:GetModule("CharacterCentral"):DeleteCharacter(selectedCharacter)
+            selectedCharacter = nil
+            LibStub("AceConfigRegistry-3.0"):NotifyChange("HelloWorld")
+          end,
+        },
+      },
     },
   }
 }
