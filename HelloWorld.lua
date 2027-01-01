@@ -13,6 +13,8 @@ local defaults = {
       enableCharCentral = true, -- Default to enabled
       charCentral = {
         minimapAngle = 225, -- degrees around the minimap
+        font = "Default", -- font name of the Character Central tables
+        fontSize = 12,
       },
     },
     global = {

@@ -57,6 +57,38 @@ local options = {
         return not HelloWorld.db.profile.enableCharCentral
       end,
       args = {
+        font = {
+          name = L["font"],
+          desc = L["fontDesc"],
+          type = "select",
+          order = 0,
+          values = function()
+            return HelloWorld:GetModule("CharacterCentral"):GetFontList()
+          end,
+          set = function(info, val)
+            HelloWorld.db.profile.charCentral.font = val
+            HelloWorld:GetModule("CharacterCentral"):RefreshWindows()
+          end,
+          get = function(info)
+            return HelloWorld.db.profile.charCentral.font
+          end,
+        },
+        fontSize = {
+          name = L["fontSize"],
+          desc = L["fontSizeDesc"],
+          type = "range",
+          order = 0.5,
+          min = 8,
+          max = 24,
+          step = 1,
+          set = function(info, val)
+            HelloWorld.db.profile.charCentral.fontSize = val
+            HelloWorld:GetModule("CharacterCentral"):RefreshWindows()
+          end,
+          get = function(info)
+            return HelloWorld.db.profile.charCentral.fontSize
+          end,
+        },
         deleteDesc = {
           name = L["deleteDesc"],
           type = "description",

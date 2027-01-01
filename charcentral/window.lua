@@ -30,6 +30,55 @@ local NO_RACE = "?" -- characters recorded before the race was stored
 
 local ICON_SHEET = "Interface\\GLUES\\CHARACTERCREATE\\UI-CHARACTERCREATE-CLASSES"
 
+local DEFAULT_FONT = "Default"
+local BUILTIN_FONTS = {
+  ["Friz Quadrata"] = "Fonts\\FRIZQT__.TTF",
+  ["Arial Narrow"] = "Fonts\\ARIALN.TTF",
+  ["Skurri"] = "Fonts\\skurri.ttf",
+  ["Morpheus"] = "Fonts\\MORPHEUS.TTF",
+  ["Fira Code"] = "Interface\\AddOns\\HelloWorld\\assets\\fonts\\FiraCode-Regular.ttf",
+}
+
+-- Fonts registered with LibSharedMedia (e.g. FiraCode from a SharedMedia
+-- addon) are offered too when that library is loaded.
+local function FontPaths()
+  local paths = {}
+  for name, path in pairs(BUILTIN_FONTS) do
+    paths[name] = path
+  end
+  local lsm = LibStub("LibSharedMedia-3.0", true)
+  if lsm then
+    for name, path in pairs(lsm:HashTable("font")) do
+      paths[name] = path
+    end
+  end
+  return paths
+end
+
+function CC:GetFontList()
+  local list = { [DEFAULT_FONT] = L["fontDefault"] }
+  for name in pairs(FontPaths()) do
+    list[name] = name
+  end
+  return list
+end
+
+-- Applies the configured font and size to an AceGUI label; `extra` enlarges
+-- the size for emphasized text. "Default" uses the standard UI font.
+local function ApplyFont(label, extra)
+  local settings = HelloWorld.db.profile.charCentral
+  local path = settings.font ~= DEFAULT_FONT and FontPaths()[settings.font] or STANDARD_TEXT_FONT
+  label:SetFont(path, settings.fontSize + extra, "")
+end
+
+-- Rebuilds an open window so a changed font takes effect immediately.
+function CC:RefreshWindows()
+  if self.frame then
+    self:CloseWindows()
+    self:OpenWindow()
+  end
+end
+
 local function ClassIcon(classFile, size)
   local coords = classFile and CLASS_ICON_TCOORDS and CLASS_ICON_TCOORDS[classFile]
   if not coords then
@@ -173,7 +222,7 @@ function CC:OpenDetail(rec)
   for _, line in ipairs(lines) do
     local label = AceGUI:Create("Label")
     label:SetFullWidth(true)
-    label:SetFontObject(GameFontHighlightLarge)
+    ApplyFont(label, 2)
     label:SetText(line[1] .. ": " .. line[2])
     frame:AddChild(label)
   end
@@ -261,6 +310,7 @@ function CC:FillCharacterTable(tableGroup, faction, realm)
     if column.key == sortKey then
       text = text .. (sortAscending and " ^" or " v")
     end
+    ApplyFont(cell, 0)
     cell:SetText(text)
     cell:SetCallback("OnClick", function()
       if sortKey == column.key then
@@ -297,6 +347,7 @@ function CC:FillCharacterTable(tableGroup, faction, realm)
     for _, column in ipairs(COLUMNS) do
       local cell = AceGUI:Create("InteractiveLabel")
       cell:SetRelativeWidth(column.width)
+      ApplyFont(cell, 0)
       cell:SetText(CellText(rec, column.key))
       cell:SetCallback("OnClick", function()
         self:OpenDetail(rec)
