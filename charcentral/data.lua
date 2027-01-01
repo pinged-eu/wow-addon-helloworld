@@ -28,6 +28,8 @@ function CC:OnEnable()
   self:RegisterEvent("PLAYER_GUILD_UPDATE", "OnGuildUpdate")
   self:RegisterEvent("GUILD_ROSTER_UPDATE", "RequestUpdate")
   self:RegisterEvent("PLAYER_EQUIPMENT_CHANGED", "RequestUpdate")
+  self:RegisterEvent("PLAYER_XP_UPDATE", "RequestUpdate")
+  self:RegisterEvent("PLAYER_LEVEL_UP", "RequestUpdate")
   -- Only exists on newer clients, an unknown event raises an error elsewhere.
   pcall(self.RegisterEvent, self, "PLAYER_AVG_ITEM_LEVEL_UPDATE", "RequestUpdate")
 
@@ -133,6 +135,23 @@ function CC:GetRealm()
   return realm
 end
 
+-- Whether the player has reached the maximum level.
+function CC:IsMaxLevel()
+  if IsPlayerAtEffectiveMaxLevel then
+    return IsPlayerAtEffectiveMaxLevel()
+  end
+  return GetMaxPlayerLevel and UnitLevel("player") >= GetMaxPlayerLevel()
+end
+
+-- Current and needed experience points of the level, nil when not available.
+function CC:GetExperience()
+  local xpMax = UnitXPMax("player")
+  if self:IsMaxLevel() or not xpMax or xpMax <= 0 then
+    return nil, nil
+  end
+  return UnitXP("player"), xpMax
+end
+
 -- WoW Forever returns the surname as second value of UnitName.
 function CC:GetCharacterName()
   local name, surname = UnitName("player")
@@ -194,6 +213,13 @@ function CC:UpdateCurrentCharacter()
   rec.class = select(2, UnitClass("player"))
   rec.raceName, rec.race = UnitRace("player")
   rec.level = UnitLevel("player")
+  -- A missing value (e.g. during logout) must not wipe the stored experience.
+  local xp, xpMax = self:GetExperience()
+  if xp then
+    rec.xp, rec.xpMax = xp, xpMax
+  elseif self:IsMaxLevel() then
+    rec.xp, rec.xpMax = nil, nil
+  end
   local equipped, overall = self:GetGearScore()
   if equipped then
     rec.gearScore, rec.gearScoreOverall = equipped, overall
