@@ -26,6 +26,7 @@ if L then
     L["ruleset"] = "Ruleset"
     L["rulesetRoleplay"] = "Roleplay"
     L["name"] = "Name"
+    L["level"] = "Level"
     L["class"] = "Class"
     L["classFilter"] = "Classes shown"
     L["race"] = "Race"
